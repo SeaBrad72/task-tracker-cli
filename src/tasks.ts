@@ -5,10 +5,13 @@ import { fileURLToPath } from 'url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const TASKS_FILE = join(__dirname, '..', 'tasks.json');
 
+export type Priority = 'high' | 'medium' | 'low';
+
 export interface Task {
   id: string;
   title: string;
   completed: boolean;
+  priority: Priority;
   createdAt: string;
 }
 
@@ -18,22 +21,25 @@ const saveTasks = async (): Promise<void> => {
   await fs.writeFile(TASKS_FILE, JSON.stringify(tasks, null, 2));
 };
 
-const loadTasks = async (): Promise<void> => {
+export const loadTasks = async (): Promise<Task[]> => {
   try {
     const data = await fs.readFile(TASKS_FILE, 'utf-8');
     tasks = JSON.parse(data);
+    return tasks;
   } catch (error) {
     tasks = [];
+    return [];
   }
 };
 
-export const addTask = async (title: string): Promise<Task> => {
+export const addTask = async (title: string, priority: Priority = 'medium'): Promise<Task> => {
   await loadTasks();
   
   const task: Task = {
     id: Date.now().toString(),
     title: title.trim(),
     completed: false,
+    priority,
     createdAt: new Date().toISOString(),
   };
   tasks.push(task);
