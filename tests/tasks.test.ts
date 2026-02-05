@@ -1,40 +1,42 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { addTask, listTasks, completeTask, deleteTask, clearTasks } from '../src/tasks';
+import { addTask, listTasks, completeTask, deleteTask, clearTasks, loadTasks } from '../src/tasks.js';
 
-describe('Task Tracker', () => {
-  beforeEach(() => {
-    clearTasks(); // Reset before each test
+describe('Task Manager', () => {
+  beforeEach(async () => {
+    await clearTasks();
   });
 
-  it('should add a task', () => {
-    const task = addTask('Learn TypeScript');
+  it('should add a task', async () => {
+    const task = await addTask('Learn TypeScript');
     
     expect(task.title).toBe('Learn TypeScript');
     expect(task.completed).toBe(false);
     expect(task.id).toBeDefined();
   });
 
-  it('should list all tasks', () => {
-    addTask('Task 1');
-    addTask('Task 2');
+  it('should list all tasks', async () => {
+    await addTask('Task 1');
+    await addTask('Task 2');
     
-    const tasks = listTasks();
+    const tasks = await listTasks();
     expect(tasks).toHaveLength(2);
   });
 
-  it('should complete a task', () => {
-    const task = addTask('Test task');
-    const result = completeTask(task.id);
+  it('should complete a task', async () => {
+    const task = await addTask('Task to complete');
+    const result = await completeTask(task.id);
     
     expect(result).toBe(true);
-    expect(task.completed).toBe(true);
+    const tasks = await listTasks();
+    expect(tasks[0].completed).toBe(true);
   });
 
-  it('should delete a task', () => {
-    const task = addTask('Delete me');
-    const result = deleteTask(task.id);
+  it('should delete a task', async () => {
+    const task = await addTask('Task to delete');
+    const result = await deleteTask(task.id);
     
     expect(result).toBe(true);
-    expect(listTasks()).toHaveLength(0);
+    const tasks = await listTasks();
+    expect(tasks).toHaveLength(0);
   });
 });

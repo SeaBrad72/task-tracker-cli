@@ -1,44 +1,76 @@
-// src/tasks.ts
+import { promises as fs } from 'fs';
+import { join, dirname } from 'path';
+import { fileURLToPath } from 'url';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const TASKS_FILE = join(__dirname, '..', 'tasks.json');
+
 export interface Task {
   id: string;
   title: string;
   completed: boolean;
-  createdAt: Date;
+  createdAt: string;
 }
 
 let tasks: Task[] = [];
 
-export const addTask = (title: string): Task => {
+const saveTasks = async (): Promise<void> => {
+  await fs.writeFile(TASKS_FILE, JSON.stringify(tasks, null, 2));
+};
+
+const loadTasks = async (): Promise<void> => {
+  try {
+    const data = await fs.readFile(TASKS_FILE, 'utf-8');
+    tasks = JSON.parse(data);
+  } catch (error) {
+    tasks = [];
+  }
+};
+
+export const addTask = async (title: string): Promise<Task> => {
+  await loadTasks();
+  
   const task: Task = {
     id: Date.now().toString(),
     title: title.trim(),
     completed: false,
-    createdAt: new Date(),
+    createdAt: new Date().toISOString(),
   };
   tasks.push(task);
+  await saveTasks();
   return task;
 };
 
-export const listTasks = (): Task[] => {
+export const listTasks = async (): Promise<Task[]> => {
+  await loadTasks();
   return tasks;
 };
 
-export const completeTask = (id: string): boolean => {
+export const completeTask = async (id: string): Promise<boolean> => {
+  await loadTasks();
+  
   const task = tasks.find(t => t.id === id);
   if (task) {
     task.completed = true;
+    await saveTasks();
     return true;
   }
   return false;
 };
 
-export const deleteTask = (id: string): boolean => {
+export const deleteTask = async (id: string): Promise<boolean> => {
+  await loadTasks();
+  
   const initialLength = tasks.length;
   tasks = tasks.filter(t => t.id !== id);
-  return tasks.length < initialLength;
+  if (tasks.length < initialLength) {
+    await saveTasks();
+    return true;
+  }
+  return false;
 };
 
-// For testing - reset state
-export const clearTasks = (): void => {
+export const clearTasks = async (): Promise<void> => {
   tasks = [];
+  await saveTasks();
 };
